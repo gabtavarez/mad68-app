@@ -1,0 +1,50 @@
+{
+  "name": "mad68-pro",
+  "productName": "MAD68 Pro",
+  "version": "1.0.0",
+  "description": "Controle de iluminação do MadLions MAD68 Pro: efeitos, presets e plugin do SignalRGB, em segundo plano",
+  "main": "src/main.js",
+  "author": "Gabriel Tavarez",
+  "license": "MIT",
+  "private": true,
+  "scripts": {
+    "start": "electron .",
+    "dist": "electron-builder --win --publish never",
+    "release": "electron-builder --win --publish always"
+  },
+  "dependencies": {
+    "electron-updater": "^6.3.9",
+    "node-hid": "^3.1.0",
+    "ws": "^8.18.0"
+  },
+  "optionalDependencies": {
+    "uiohook-napi": "^1.5.4"
+  },
+  "devDependencies": {
+    "electron": "^33.2.1",
+    "electron-builder": "^25.1.8"
+  },
+  "build": {
+    "appId": "com.gabtavarez.mad68pro",
+    "productName": "MAD68 Pro",
+    "copyright": "Gabriel Tavarez",
+    "npmRebuild": false,
+    "buildDependenciesFromSource": false,
+    "files": ["src/**/*", "package.json"],
+    "asarUnpack": ["**/node_modules/node-hid/**", "**/node_modules/uiohook-napi/**"],
+    "directories": { "buildResources": "build" },
+    "publish": [{ "provider": "github", "owner": "gabtavarez", "repo": "mad68-app", "releaseType": "release" }],
+    "win": {
+      "target": [{ "target": "nsis", "arch": ["x64"] }],
+      "icon": "build/icon.ico",
+      "artifactName": "MAD68-Pro-Setup-${version}.${ext}"
+    },
+    "nsis": {
+      "oneClick": true,
+      "perMachine": false,
+      "runAfterFinish": true,
+      "deleteAppDataOnUninstall": false,
+      "shortcutName": "MAD68 Pro"
+    }
+  }
+}
