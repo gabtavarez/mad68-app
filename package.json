@@ -6,6 +6,7 @@
   "main": "src/main.js",
   "author": "Gabriel Tavarez",
   "license": "MIT",
+  "homepage": "https://github.com/gabtavarez/mad68-app",
   "private": true,
   "scripts": {
     "start": "electron .",
