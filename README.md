@@ -23,11 +23,10 @@ O app verifica a cada 6 horas e baixa novas versões da página de [Releases](..
 ```bash
 # 1. aumente "version" em package.json (ex.: 1.0.1)
 git commit -am "v1.0.1"
-git tag v1.0.1
-git push && git push --tags
+git push
 ```
 
-O GitHub Actions gera o instalador e cria a release sozinho.
+Todo push que altera `package.json` na branch `main` (ou uma tag `v*`) faz o GitHub Actions gerar o instalador e criar a release `v<versão>` sozinho. Também dá para rodar manualmente em Actions > Release > Run workflow.
 
 ## Desenvolvimento
 
