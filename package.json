@@ -1,7 +1,7 @@
 {
   "name": "mad68-pro",
   "productName": "MAD68 Pro",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Controle de iluminação do MadLions MAD68 Pro: efeitos, presets e plugin do SignalRGB, em segundo plano",
   "main": "src/main.js",
   "author": "Gabriel Tavarez",

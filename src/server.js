@@ -32,7 +32,7 @@ function clean(p,into){
   if('dir' in p)into.dir=+p.dir<0?-1:1;
   if('ly' in p&&(p.ly==='Sem camada'||(E[p.ly]&&E[p.ly].cat==='Reativo')))into.ly=p.ly;
   if('zn' in p)into.zn=!!p.zn;
-  if('fps' in p)into.fps=int(p.fps,10,60,30);
+  if('fps' in p)into.fps=int(p.fps,10,120,30);
   if('gk' in p)into.gk=!!p.gk;
   if(Array.isArray(p.col)&&p.col.length>=2&&p.col.length<=4&&p.col.every(c=>Array.isArray(c)&&c.length===3)){const cc=p.col.map(c=>c.map(v=>int(v,0,255,0)));for(let i=cc.length;i<4;i++)cc.push((into.col&&into.col[i]||DEF.col[i]).slice());into.col=cc}
   if('dn' in p)into.dn=int(p.dn,0,100,50);
@@ -98,7 +98,7 @@ const q8=v=>Math.min(255,Math.round(v/4)*4);
 // no máx. 4 pacotes por quadro (antes: até 10 de uma vez) e cores em passos de 4 -> menos tráfego USB, sem travadinhas nas teclas
 function pk(F,i){const r=i>>1,k=(i&1)*8,s=(r*16+k)*3,b=Buffer.alloc(33);b[1]=7;b[2]=0x42;b[3]=r;b[4]=k;b[5]=8;for(let j=0;j<24;j++)b[6+j]=q8(F[s+j]);return b}
 function push(F,cap){
-  let w=0;cap=cap||6;
+  let w=0;cap=cap||Math.max(2,Math.min(6,Math.round((cfg.pps||360)/cfg.fps)));   // orçamento de pacotes/s: em 60 fps 6 por quadro, em 120 fps 3
   if(ENV.cal){lastP.fill('');cap=10}   // calibração: quadro inteiro sempre, pra tecla acender na hora
   for(let n=0;n<10&&w<cap;n++){
     const i=(wcur+n)%10,b=pk(F,i),key=b.subarray(6,30).toString('hex');
@@ -175,7 +175,7 @@ function onMsg(ws,m){
 }
 
 // ---------- laço principal
-let prev=performance.now(),tickN=0;
+let prev=performance.now(),lastWs=0;
 function frame(){
   const t0=performance.now(),dt=Math.min(.1,(t0-prev)/1000)*(cfg.sp/100);prev=t0;
   if(running||ENV.cal){engine.step(dt);if(!ENV.cal)applyAlias(engine.F)}
@@ -183,7 +183,7 @@ function frame(){
   const mh=cfg.mh==null?0:cfg.mh;
   if(hid&&((mh>0&&t0-lastMode>mh)||(remodeAt&&t0>remodeAt))){remodeAt=0;try{sendMode()}catch(e){closeHid('Erro ao enviar: '+e.message);bcastState()}}
   if(hid&&(running||ENV.cal||forcePush)){try{push(engine.F);forcePush=false}catch(e){closeHid('Erro ao enviar: '+e.message);bcastState()}}
-  if(clients.size&&(tickN++&1)===0){const b=Buffer.from(engine.F.buffer,engine.F.byteOffset,240);for(const c of clients)if(c.readyState===1)c.send(b,{binary:true})}
+  if(clients.size&&t0-lastWs>=33){lastWs=t0;const b=Buffer.from(engine.F.buffer,engine.F.byteOffset,240);for(const c of clients)if(c.readyState===1)c.send(b,{binary:true})}
   setTimeout(frame,Math.max(1,1000/cfg.fps-(performance.now()-t0)));
 }
 setInterval(()=>{
